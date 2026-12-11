@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aulas gravadas · Painel de acompanhamento</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f3fb;--surface:#fff;--ink:#2a1457;--muted:#6b5f85;--line:#e2daf0;--brand:#4a1fa0;--accent:#5b2bb5;--accent-soft:#ece4fa;--on-accent:#fff;--warm:#ffb800;--r:16px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#160b2e;--surface:#22134a;--ink:#f1ebff;--muted:#b3a5d6;--line:#3a2766;--brand:#35177a;--accent:#b79cf5;--accent-soft:#33205f;--on-accent:#160b2e;--warm:#ffc933;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif}
+h1,h2,.num{font-family:Poppins,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px;background:var(--brand);color:#fff;border-radius:var(--r);padding:22px 26px}
+h1{font-size:28px;margin:0;font-weight:700;line-height:1.2}h1 b{color:var(--warm)}
+.sub{color:var(--muted);font-size:13px}header .sub,header #status{color:#e6dcfa}.hdr-r{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.btn-ref{border:0;border-radius:999px;background:var(--warm);color:#2a1457;font:inherit;font-weight:600;padding:8px 20px;cursor:pointer}.btn-ref:hover{filter:brightness(1.07)}.btn-ref:disabled{opacity:.6;cursor:wait}.btn-ref:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media (max-width:760px){.filters{grid-template-columns:1fr}}
+label.t{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex-wrap:wrap;background:var(--bg)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:7px 15px;font:inherit;font-weight:500;cursor:pointer}
+
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:600}
+.seg button:focus-visible,.btn:focus-visible,.ms-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.period{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;min-height:38px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:500;cursor:pointer}
+.btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.plabel{font-weight:600;min-width:200px;text-align:center}
+input[type=date]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 9px}
+.ms{position:relative}
+.ms-btn{width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 13px;font:inherit;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.ms-btn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-panel{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(42,20,87,.22);max-height:300px;overflow:auto;padding:8px}
+.ms-panel[hidden]{display:none}
+.ms-panel input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:6px}
+.ms-act{display:flex;gap:8px;margin-bottom:4px}
+.ms-act button{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:2px 4px}
+.ms-panel label{display:flex;gap:8px;align-items:center;padding:4px;border-radius:5px;cursor:pointer}
+.ms-panel label:hover{background:var(--accent-soft)}
+.kpis{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:16px;margin-bottom:16px}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpis .main{grid-column:1/-1}}
+.kpi .l{color:var(--muted);font-size:13px}
+.kpi .num{font-size:30px;font-weight:700;line-height:1.2}
+.kpi.main{background:var(--brand);border-color:var(--brand);color:#fff}.kpi.main .l{color:#e6dcfa}.kpi.main .num{color:var(--warm)}
+.kpi.main .num{font-size:56px;line-height:1.05}
+.chart-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+h2{font-size:18px;margin:0}
+.opts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px}
+.cv{position:relative;height:340px}
+.empty{color:var(--muted);text-align:center;padding:48px 0}
+.tw{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}
+th{font-size:13px;color:var(--accent);font-weight:600}
+.ov{position:fixed;inset:0;background:rgba(22,11,46,.65);z-index:50;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:24px 16px}
+.ov[hidden]{display:none}
+.ov-box{background:var(--bg);border-radius:var(--r);width:min(1000px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.ov-h{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--brand);color:#fff;border-radius:var(--r);padding:18px 22px;margin-bottom:16px}
+.ov-h h2{font-size:22px}.ov-h .sub{color:#e6dcfa}
+.ov-x{border:0;border-radius:999px;background:var(--warm);color:#2a1457;font:inherit;font-weight:600;padding:8px 18px;cursor:pointer}
+.ov-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ov .kpis{grid-template-columns:1.4fr 1fr 1fr}
+#status{font-size:13px;color:var(--muted)}
+header #status.err{color:#ffd0cc;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Aulas <b>gravadas</b></h1>
+      <div class="sub">Acompanhamento por disciplina, professor e período</div>
+    </div>
+    <div class="hdr-r"><div id="status" role="status">Carregando dados…</div><button type="button" class="btn-ref" id="btnRef">Atualizar dados</button></div>
+  </header>
+
+  <section class="filters">
+    <div class="panel">
+      <label class="t">Disciplina</label>
+      <div class="ms" id="msDisc"></div>
+      <label class="t" style="margin-top:12px">Professor</label>
+      <div class="ms" id="msProf"></div>
+    </div>
+    <div class="panel">
+      <label class="t">Período</label>
+      <div class="seg" id="modeSeg">
+        <button data-m="week" aria-pressed="true">Semana</button>
+        <button data-m="month" aria-pressed="false">Mês</button>
+        <button data-m="custom" aria-pressed="false">Personalizado</button>
+        <button data-m="all" aria-pressed="false">Tudo</button>
+      </div>
+      <div class="period" id="period"></div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="panel kpi main"><div class="l">Aulas gravadas no filtro</div><div class="num" id="kTotal">0</div></div>
+    <div class="panel kpi"><div class="l">Professores</div><div class="num" id="kProf">0</div></div>
+    <div class="panel kpi"><div class="l">Disciplinas</div><div class="num" id="kDisc">0</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="chart-h">
+      <h2>Evolução das gravações</h2>
+      <div class="opts">
+        <div class="seg" id="bySeg" aria-label="Separar por">
+          <button data-b="total" aria-pressed="false">Total</button>
+          <button data-b="prof" aria-pressed="true">Por professor</button>
+          <button data-b="disc" aria-pressed="false">Por disciplina</button>
+        </div>
+        <div class="seg" id="typeSeg" aria-label="Tipo de gráfico">
+          <button data-t="bar" aria-pressed="true">Barras</button>
+          <button data-t="line" aria-pressed="false">Linhas</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="cum"> Acumulado</label>
+      </div>
+    </div>
+    <div class="sub" id="chartInfo" style="margin-bottom:8px"></div>
+    <div class="cv"><canvas id="chart" role="img" aria-label="Gráfico de evolução das aulas gravadas"></canvas></div>
+    <div class="empty" id="emptyMsg" hidden>Nenhuma aula gravada com os filtros atuais. Amplie o período ou limpe as seleções.</div>
+  </section>
+
+  <section class="panel" style="margin-top:16px">
+    <h2>Detalhamento</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Data</th><th>Disciplina</th><th>Assunto</th><th>Professor</th><th>Aulas</th><th>Linha na planilha</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="sub" id="tnote" style="margin-top:8px"></div>
+  </section>
+</div>
+
+<div class="ov" id="det" hidden role="dialog" aria-modal="true" aria-labelledby="detTitulo">
+  <div class="ov-box">
+    <div class="ov-h">
+      <div><h2 id="detTitulo"></h2><div class="sub" id="detPeriodo"></div></div>
+      <button type="button" class="ov-x" id="detClose">Fechar</button>
+    </div>
+    <section class="kpis">
+      <div class="panel kpi main"><div class="l">Aulas gravadas no período</div><div class="num" id="dTotal">0</div></div>
+      <div class="panel kpi"><div class="l">Dias com gravação</div><div class="num" id="dDias">0</div></div>
+      <div class="panel kpi"><div class="l">Média por dia gravado</div><div class="num" id="dMedia">0</div></div>
+    </section>
+    <section class="panel">
+      <div class="chart-h"><h2>Aulas gravadas por dia</h2>
+        <label class="chk"><input type="checkbox" id="detZeros"> Incluir dias sem gravação</label></div>
+      <div class="cv"><canvas id="chart2" role="img" aria-label="Aulas gravadas por dia"></canvas></div>
+    </section>
+    <section class="panel" style="margin-top:16px">
+      <h2>Detalhamento</h2>
+      <div class="tw"><table><thead><tr><th>Data</th><th>Disciplina</th><th>Professor</th><th>Aulas</th></tr></thead><tbody id="dBody"></tbody></table></div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ===== CONFIGURAÇÃO =====
+   Depois de implantar o Apps Script como aplicativo da Web, cole a URL abaixo.
+   Enquanto estiver vazia, o painel usa dados de demonstração.
+   Formato esperado da resposta: { "status":"sucesso", "dados": [ { "data":"2026-12-11", "disciplina":"...",
+   "assunto":"...", "professor":"...", "quantidade":4 }, ... ] } */
+const CONFIG = { API_URL: "https://script.google.com/macros/s/AKfycbxU4qgskW1ima6peM47oGRmY-cZ74xydBZqnwvrN2pqo-T3ilLyv2qCe9b5p43ksJ4W/exec" };
+
+/* ===== Utilidades de data ===== */
+const soma = rows => rows.reduce((t, a) => t + a.quantidade, 0);
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const fmt = d => pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear();
+const fmtS = d => pad(d.getDate()) + "/" + pad(d.getMonth() + 1);
+const mk = (y, m, d) => new Date(y, m, d, 12);
+const addDays = (d, n) => mk(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const monday = d => addDays(d, -((d.getDay() + 6) % 7));
+const parseDate = v => {
+  if (!v) return null;
+  if (v instanceof Date) return mk(v.getFullYear(), v.getMonth(), v.getDate());
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return mk(+m[1], +m[2] - 1, +m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? mk(+m[3], +m[2] - 1, +m[1]) : null;
+};
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+/* ===== Dados de demonstração ===== */
+function demo() {
+  const discs = { "Direito Civil":["Ana Lima","Carlos Prado"], "Direito Penal":["Beatriz Melo"], "Farmácia Clínica":["Diego Santos","Elisa Freire"], "Química Geral":["Fábio Nunes"], "Gestão Tecnológica":["Gabriela Reis","Carlos Prado"] };
+  const out = []; let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let d = mk(2026, 0, 5); d <= mk(2027, 11, 20); d = addDays(d, 1)) {
+    if (d.getDay() === 0 || d.getDay() === 6) continue;
+    Object.entries(discs).forEach(([disc, profs]) => {
+      if (r() < 0.35) out.push({ data: ymd(d), disciplina: disc, assunto: "Aula " + (out.length + 1), quantidade: 1 + Math.floor(r() * 4), professor: profs[Math.floor(r() * profs.length)] });
+    });
+  }
+  return out;
+}
+
+/* ===== Estado ===== */
+let ALL = [], selDisc = new Set(), selProf = new Set(), mode = "week", by = "prof", ctype = "bar";
+let ref = new Date(); ref = mk(ref.getFullYear(), ref.getMonth(), ref.getDate());
+let cStart = null, cEnd = null, chart = null;
+
+/* ===== Multisseleção ===== */
+function multiSelect(el, nome, sel, getOpts, onChange) {
+  el.innerHTML = '<button type="button" class="ms-btn" aria-haspopup="listbox"><span></span><span aria-hidden="true">▾</span></button><div class="ms-panel" hidden></div>';
+  const btn = el.querySelector(".ms-btn"), panel = el.querySelector(".ms-panel"), txt = btn.firstChild;
+  const label = () => { txt.textContent = sel.size === 0 ? "Todos(as)" : sel.size <= 2 ? [...sel].join(", ") : sel.size + " selecionados(as)"; };
+  function render(q = "") {
+    const opts = getOpts().filter(o => o.toLowerCase().includes(q.toLowerCase()));
+    panel.innerHTML = '<input type="search" placeholder="Buscar ' + nome.toLowerCase() + '" aria-label="Buscar"><div class="ms-act"><button type="button" data-a="all">Selecionar todos</button><button type="button" data-a="none">Limpar</button></div>';
+    opts.forEach(o => {
+      const l = document.createElement("label"), c = document.createElement("input");
+      c.type = "checkbox"; c.checked = sel.has(o);
+      c.onchange = () => { c.checked ? sel.add(o) : sel.delete(o); label(); onChange(); };
+      l.append(c, document.createTextNode(" " + o)); panel.append(l);
+    });
+    const s = panel.querySelector("input[type=search]"); s.value = q;
+    s.oninput = () => { render(s.value); panel.querySelector("input[type=search]").focus(); };
+    panel.querySelector('[data-a=all]').onclick = () => { getOpts().forEach(o => sel.add(o)); label(); render(s.value); onChange(); };
+    panel.querySelector('[data-a=none]').onclick = () => { sel.clear(); label(); render(s.value); onChange(); };
+  }
+  btn.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) render(); };
+  document.addEventListener("click", e => { if (!el.contains(e.target)) panel.hidden = true; });
+  label();
+  return { refresh: () => { label(); if (!panel.hidden) render(); } };
+}
+
+/* ===== Período ===== */
+function range() {
+  if (mode === "week") { const s = monday(ref); return [s, addDays(s, 6)]; }
+  if (mode === "month") return [mk(ref.getFullYear(), ref.getMonth(), 1), mk(ref.getFullYear(), ref.getMonth() + 1, 0)];
+  if (mode === "custom") return [cStart, cEnd];
+  const ds = ALL.map(a => a._d); return ds.length ? [new Date(Math.min(...ds)), new Date(Math.max(...ds))] : [null, null];
+}
+function renderPeriod() {
+  const box = document.getElementById("period"); box.innerHTML = "";
+  if (mode === "all") { box.textContent = "Todas as aulas da base, sem limite de datas."; return; }
+  if (mode === "custom") {
+    box.innerHTML = '<label>De <input type="date" id="cs"></label><label>até <input type="date" id="ce"></label>';
+    const cs = box.querySelector("#cs"), ce = box.querySelector("#ce");
+    cs.value = cStart ? ymd(cStart) : ""; ce.value = cEnd ? ymd(cEnd) : "";
+    cs.onchange = () => { cStart = parseDate(cs.value); update(); };
+    ce.onchange = () => { cEnd = parseDate(ce.value); update(); };
+    return;
+  }
+  const [s, e] = range(), step = mode === "week" ? 7 : 0;
+  const mv = dir => { ref = mode === "week" ? addDays(ref, 7 * dir) : mk(ref.getFullYear(), ref.getMonth() + dir, 1); update(); renderPeriod(); };
+  const prev = Object.assign(document.createElement("button"), { className: "btn", textContent: "‹ Anterior", onclick: () => mv(-1) });
+  const next = Object.assign(document.createElement("button"), { className: "btn", textContent: "Próxima ›", onclick: () => mv(1) });
+  const now = Object.assign(document.createElement("button"), { className: "btn", textContent: mode === "week" ? "Semana atual" : "Mês atual", onclick: () => { const t = new Date(); ref = mk(t.getFullYear(), t.getMonth(), t.getDate()); update(); renderPeriod(); } });
+  if (mode === "month") next.textContent = "Próximo ›";
+  const lb = document.createElement("div"); lb.className = "plabel";
+  lb.textContent = mode === "week" ? fmtS(s) + " a " + fmt(e) : MESES[s.getMonth()] + " de " + s.getFullYear();
+  box.append(prev, lb, next, now);
+}
+
+/* ===== Cálculo e exibição ===== */
+function filtered() {
+  const [s, e] = range();
+  return ALL.filter(a => (!s || a._d >= s) && (!e || a._d <= e) && (!selDisc.size || selDisc.has(a.disciplina)) && (!selProf.size || selProf.has(a.professor)));
+}
+function update() {
+  const rows = filtered();
+  document.getElementById("kTotal").textContent = soma(rows).toLocaleString("pt-BR");
+  document.getElementById("kProf").textContent = new Set(rows.map(a => a.professor)).size;
+  document.getElementById("kDisc").textContent = new Set(rows.map(a => a.disciplina)).size;
+  drawChart(rows); drawTable(rows); if (det) renderDetalhe();
+}
+function drawTable(rows) {
+  const tb = document.getElementById("tbody"); tb.innerHTML = "";
+  const sorted = [...rows].sort((a, b) => b._d - a._d), LIM = 200;
+  sorted.slice(0, LIM).forEach(a => {
+    const tr = tb.insertRow();
+    [fmt(a._d), a.disciplina, a.assunto, a.professor, a.quantidade, a.linha || "—"].forEach(v => { tr.insertCell().textContent = v; });
+  });
+  document.getElementById("tnote").textContent = rows.length > LIM ? "Mostrando os " + LIM + " registros mais recentes de " + rows.length + "." : "";
+}
+const valueLabels = { id: "valueLabels", afterDatasetsDraw(c) {
+  const o = c.options.plugins.valueLabels; if (!o || !o.on) return;
+  const ctx = c.ctx; ctx.save(); ctx.font = "600 12px Poppins, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = o.color;
+  c.data.datasets.forEach((ds, di) => c.getDatasetMeta(di).data.forEach((bar, i) => { const v = ds.data[i]; if (v > 0) ctx.fillText(v, bar.x, bar.y - 6); }));
+  ctx.restore();
+} };
+function drawChart(rows) {
+  document.getElementById("chartInfo").textContent = "Somatório de aulas gravadas nos filtros selecionados: " + soma(rows).toLocaleString("pt-BR");
+  const [s0, e0] = range();
+  const empty = document.getElementById("emptyMsg"), cv = document.querySelector(".cv");
+  if (!rows.length || !s0 || !e0) { empty.hidden = false; cv.hidden = true; return; }
+  empty.hidden = true; cv.hidden = false;
+  const dias = Math.round((e0 - s0) / 864e5) + 1, gran = dias <= 31 ? "d" : dias <= 150 ? "w" : "m";
+  const key = d => gran === "d" ? ymd(d) : gran === "w" ? ymd(monday(d)) : d.getFullYear() + "-" + pad(d.getMonth() + 1);
+  const keys = [], labels = [];
+  let c = gran === "d" ? s0 : gran === "w" ? monday(s0) : mk(s0.getFullYear(), s0.getMonth(), 1);
+  while (c <= e0) {
+    keys.push(key(c));
+    labels.push(gran === "d" ? fmtS(c) : gran === "w" ? "sem " + fmtS(c) : MESES[c.getMonth()].slice(0, 3) + "/" + String(c.getFullYear()).slice(2));
+    c = gran === "d" ? addDays(c, 1) : gran === "w" ? addDays(c, 7) : mk(c.getFullYear(), c.getMonth() + 1, 1);
+  }
+  const field = by === "prof" ? "professor" : by === "disc" ? "disciplina" : null;
+  const porGrupo = ctype === "bar" && !!field;
+  const cumEl = document.getElementById("cum"); cumEl.disabled = porGrupo;
+  const cum = cumEl.checked && !porGrupo;
+  if (porGrupo) document.getElementById("chartInfo").textContent += " · Clique em uma coluna para ver o detalhe por dia.";
+  const dk = matchMedia("(prefers-color-scheme: dark)").matches;
+  const pal = [dk ? "#b79cf5" : "#5b2bb5", dk ? "#ffc933" : "#ffb800", "#e0529c", "#2bb5a0", "#8a5cf0", "#ff7a45", "#3b82f6", "#7a9a2e", "#c084fc", "#8a8fa0"];
+  const tick = dk ? "#b3a5d6" : "#6b5f85", grid = dk ? "#3a2766" : "#e9e2f5";
+  let catLabels = null, datasets, ent = [], datas = {}, fd = k => k;
+  if (porGrupo) {
+    /* Colunas = somatório de aulas de cada professor/disciplina no filtro */
+    const cont = {}, multiAno = new Set(rows.map(a => a._d.getFullYear())).size > 1;
+    fd = k => { const [y, m, d] = k.split("-"); return d + "/" + m + (multiAno ? "/" + y.slice(2) : ""); };
+    rows.forEach(a => {
+      const g = a[field], k = ymd(a._d);
+      cont[g] = (cont[g] || 0) + a.quantidade;
+      (datas[g] = datas[g] || {})[k] = (datas[g][k] || 0) + a.quantidade;
+    });
+    ent = Object.entries(cont).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "pt-BR"));
+    catLabels = ent.map(e => e[0]); /* só o nome; as datas aparecem no detalhe ao clicar na coluna */
+    datasets = [{ label: "Aulas gravadas", data: ent.map(e => e[1]), backgroundColor: ent.map((_, i) => pal[i % pal.length]), borderRadius: 8, maxBarThickness: 72, barPercentage: .7, categoryPercentage: .85 }];
+  } else {
+    const groups = {};
+    rows.forEach(a => { const g = field ? a[field] : "Aulas gravadas"; (groups[g] = groups[g] || Object.fromEntries(keys.map(k => [k, 0])))[key(a._d)] += a.quantidade; });
+    datasets = Object.entries(groups).map(([g, o], i) => {
+      let acc = 0; const data = keys.map(k => cum ? (acc += o[k]) : o[k]), col = pal[i % pal.length];
+      return { label: g, data, backgroundColor: col, borderColor: col, borderWidth: 2, tension: .25, pointRadius: keys.length > 40 ? 0 : 3, borderRadius: 8, maxBarThickness: 72, barPercentage: .7, categoryPercentage: .85 };
+    });
+  }
+  const comRotulo = ctype === "bar";
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById("chart"), {
+    type: ctype, data: { labels: catLabels || labels, datasets }, plugins: [valueLabels],
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      onClick: (evt, _, ch) => { if (!porGrupo) return; const el = ch.getElementsAtEventForMode(evt, "nearest", { intersect: true }, false); if (el.length) abrirDetalhe(ent[el[0].index][0], ch.data.datasets[0].backgroundColor[el[0].index]); },
+      onHover: (evt, _, ch) => { const el = porGrupo ? ch.getElementsAtEventForMode(evt, "nearest", { intersect: true }, false) : []; evt.native.target.style.cursor = el.length ? "pointer" : "default"; },
+      plugins: { legend: { display: ctype === "line" && !!field, labels: { color: tick } }, valueLabels: { on: comRotulo, color: tick },
+        tooltip: porGrupo ? { callbacks: {
+          title: it => ent[it[0].dataIndex][0],
+          label: c => c.parsed.y + (c.parsed.y === 1 ? " aula gravada" : " aulas gravadas"),
+          afterBody: it => Object.keys(datas[ent[it[0].dataIndex][0]]).sort().map(k => fd(k) + ": " + datas[ent[it[0].dataIndex][0]][k])
+        } } : {} },
+      scales: { x: { ticks: { color: tick, maxRotation: porGrupo ? 0 : 60, minRotation: 0, autoSkip: !porGrupo }, grid: { display: false } },
+                y: { beginAtZero: true, grace: "12%", ticks: { color: tick, precision: 0 }, grid: { color: grid },
+                     title: { display: true, text: porGrupo ? "Somatório de aulas" : cum ? "Aulas (acumulado)" : "Aulas gravadas no período", color: tick } } } }
+  });
+}
+
+/* ===== Detalhe por dia (abre ao clicar em uma coluna) ===== */
+let det = null, chart2 = null;
+const SEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const SEMLONGO = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+const keyToDate = k => { const [y, m, d] = k.split("-"); return mk(+y, +m - 1, +d); };
+function periodoTexto() {
+  const [s, e] = range();
+  if (mode === "all") return "Todo o período da base";
+  if (mode === "month") return MESES[s.getMonth()] + " de " + s.getFullYear();
+  return s && e ? fmt(s) + " a " + fmt(e) : "";
+}
+function abrirDetalhe(valor, cor) {
+  det = { field: by === "prof" ? "professor" : "disciplina", valor, cor };
+  document.getElementById("detZeros").checked = false;
+  document.getElementById("det").hidden = false; document.body.style.overflow = "hidden";
+  renderDetalhe(); document.getElementById("detClose").focus();
+}
+function fecharDetalhe() {
+  det = null; document.getElementById("det").hidden = true; document.body.style.overflow = "";
+  if (chart2) { chart2.destroy(); chart2 = null; }
+}
+function renderDetalhe() {
+  const rows = filtered().filter(a => a[det.field] === det.valor);
+  const [s0, e0] = range();
+  document.getElementById("detTitulo").textContent = (det.field === "professor" ? "Professor: " : "Disciplina: ") + det.valor;
+  document.getElementById("detPeriodo").textContent = periodoTexto();
+  const porDia = {}; rows.forEach(a => { const k = ymd(a._d); porDia[k] = (porDia[k] || 0) + a.quantidade; });
+  const gravados = Object.keys(porDia).sort(), total = soma(rows);
+  document.getElementById("dTotal").textContent = total.toLocaleString("pt-BR");
+  document.getElementById("dDias").textContent = gravados.length;
+  document.getElementById("dMedia").textContent = (gravados.length ? total / gravados.length : 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  const zEl = document.getElementById("detZeros"), faixa = s0 && e0 ? Math.round((e0 - s0) / 864e5) + 1 : 0;
+  zEl.disabled = !faixa || faixa > 92;
+  let keys = gravados;
+  if (zEl.checked && !zEl.disabled) { keys = []; for (let d = s0; d <= e0; d = addDays(d, 1)) keys.push(ymd(d)); }
+  const multiAno = new Set(keys.map(k => k.slice(0, 4))).size > 1;
+  const labels = keys.map(k => { const d = keyToDate(k); return [fmtS(d) + (multiAno ? "/" + String(d.getFullYear()).slice(2) : ""), SEM[d.getDay()]]; });
+  const dk = matchMedia("(prefers-color-scheme: dark)").matches;
+  const tick = dk ? "#b3a5d6" : "#6b5f85", grid = dk ? "#3a2766" : "#e9e2f5", cor = dk ? "#b79cf5" : "#5b2bb5";
+  if (chart2) chart2.destroy();
+  chart2 = new Chart(document.getElementById("chart2"), {
+    type: "bar", plugins: [valueLabels],
+    data: { labels, datasets: [{ label: "Aulas gravadas", data: keys.map(k => porDia[k] || 0), backgroundColor: det.cor || cor, borderRadius: 8, maxBarThickness: 56, barPercentage: .7, categoryPercentage: .85 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, valueLabels: { on: true, color: tick },
+        tooltip: { callbacks: { title: it => { const d = keyToDate(keys[it[0].dataIndex]); return SEMLONGO[d.getDay()] + ", " + fmt(d); },
+          label: c => c.parsed.y + (c.parsed.y === 1 ? " aula gravada" : " aulas gravadas") } } },
+      scales: { x: { ticks: { color: tick, maxRotation: 0, autoSkip: keys.length > 20 }, grid: { display: false } },
+                y: { beginAtZero: true, grace: "12%", ticks: { color: tick, precision: 0 }, grid: { color: grid }, title: { display: true, text: "Aulas gravadas no dia", color: tick } } } }
+  });
+  const tb = document.getElementById("dBody"); tb.innerHTML = "";
+  [...rows].sort((a, b) => a._d - b._d).forEach(a => {
+    const tr = tb.insertRow(); [fmt(a._d), a.disciplina, a.professor, a.quantidade].forEach(v => { tr.insertCell().textContent = v; });
+  });
+}
+
+/* ===== Carga de dados ===== */
+function normalize(list) {
+  return list.map(a => ({
+    _d: parseDate(a.data), disciplina: String(a.disciplina || "").trim(), assunto: String(a.assunto || "").trim(),
+    professor: String(a.professor || "").trim(), linha: a.linha || 0,
+    quantidade: a.quantidade === undefined ? 1 : (Number(a.quantidade) || 0)
+  })).filter(a => a._d && a.disciplina && a.professor);
+}
+/* Cache local: o painel abre na hora com os últimos dados e atualiza em segundo plano */
+const CACHE_KEY = "aulas_gravadas_cache_v1";
+const lerCache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) { return null; } };
+const gravarCache = obj => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); } catch (e) {} };
+const horaTxt = t => "Atualizado em " + new Date(t).toLocaleString("pt-BR");
+let mD = null, mP = null;
+const uniq = f => [...new Set(ALL.map(a => a[f]))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+function aplicarDados(raw) {
+  ALL = normalize(raw);
+  const dOk = uniq("disciplina"), pOk = uniq("professor");
+  [...selDisc].forEach(v => { if (!dOk.includes(v)) selDisc.delete(v); });
+  [...selProf].forEach(v => { if (!pOk.includes(v)) selProf.delete(v); });
+  if (!mD) {
+    mD = multiSelect(document.getElementById("msDisc"), "Disciplina", selDisc, () => uniq("disciplina"), update);
+    mP = multiSelect(document.getElementById("msProf"), "Professor", selProf, () => uniq("professor"), update);
+    renderPeriod();
+  } else { mD.refresh(); mP.refresh(); }
+  update();
+}
+async function load(forcar) {
+  const st = document.getElementById("status"), btn = document.getElementById("btnRef");
+  btn.disabled = true; btn.textContent = "Atualizando…"; st.className = "";
+  const fim = () => { btn.disabled = false; btn.textContent = "Atualizar dados"; };
+  if (!CONFIG.API_URL) { aplicarDados(demo()); st.textContent = "Dados de demonstração. Informe a API_URL em CONFIG."; fim(); return; }
+  if (!mD) {
+    const c = lerCache();
+    if (c && Array.isArray(c.dados)) { aplicarDados(c.dados); st.textContent = horaTxt(c.t) + " · atualizando…"; }
+    else st.textContent = "Conectando à planilha…";
+  } else st.textContent = "Atualizando…";
+  try {
+    const r = await fetch(CONFIG.API_URL + (forcar === true ? "?atualizar=1" : ""), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    if (j.status && j.status !== "sucesso") throw new Error(j.mensagem || "resposta inválida");
+    const raw = j.dados || j, t = Date.now();
+    gravarCache({ t, dados: raw });
+    aplicarDados(raw);
+    st.textContent = horaTxt(t);
+    if (raw.length && raw[0].quantidade === undefined) {
+      st.textContent += j.colunas && !j.colunas.quantidade
+        ? " · Atenção: a coluna “Quantidade de Aulas” não foi localizada na aba; cada linha está valendo 1 aula."
+        : " · Atenção: o script publicado é antigo e não envia “Quantidade de Aulas”; cada linha está valendo 1 aula. Publique uma nova versão da implantação.";
+      st.className = "err";
+    }
+  } catch (err) {
+    st.textContent = "Não foi possível atualizar: " + err.message + (mD ? ". Exibindo os últimos dados salvos." : "");
+    st.className = "err";
+    if (!mD) aplicarDados([]);
+  }
+  fim();
+}
+
+/* ===== Controles ===== */
+function seg(id, attr, fn) {
+  document.getElementById(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    [...b.parentNode.children].forEach(x => x.setAttribute("aria-pressed", x === b));
+    fn(b.dataset[attr]);
+  });
+}
+seg("modeSeg", "m", m => {
+  mode = m;
+  if (m === "custom" && !cStart) { const [s, e] = [monday(ref), addDays(monday(ref), 6)]; cStart = s; cEnd = e; }
+  renderPeriod(); update();
+});
+seg("bySeg", "b", b => { by = b; update(); });
+seg("typeSeg", "t", t => { ctype = t; update(); });
+document.getElementById("cum").onchange = update;
+document.getElementById("btnRef").onclick = () => load(true);
+document.getElementById("detClose").onclick = fecharDetalhe;
+document.getElementById("det").addEventListener("click", e => { if (e.target.id === "det") fecharDetalhe(); });
+document.getElementById("detZeros").onchange = () => { if (det) renderDetalhe(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && det) fecharDetalhe(); });
+load();
+</script>
+</body>
+</html>
